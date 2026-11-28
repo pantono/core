@@ -16,3 +16,5 @@ ListEventsListeners:
   class: Pantono\Core\CommandLine\Command\ListEventListenersCommand
 GenerateDecorator:
   class: Pantono\Core\CommandLine\Command\GenerateDecoratorCommand
+PruneRateLimits:
+  class: Pantono\Core\CommandLine\Command\PruneRateLimitsCommand

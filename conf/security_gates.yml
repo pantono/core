@@ -1,0 +1,5 @@
+RateLimited:
+  class: Pantono\Core\Security\Gate\RateLimited
+CsrfProtected:
+  class: Pantono\Core\Security\Gate\CsrfProtected
+  global: true

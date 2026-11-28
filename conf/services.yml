@@ -1,5 +1,13 @@
 EventHelper:
   class: Pantono\Core\Events\EventHelper
+CsrfTokenManager:
+  class: Pantono\Core\Security\Csrf\CsrfTokenManager
+RateLimitStore:
+  class: Pantono\Core\Security\RateLimit\DatabaseRateLimitStore
+  aliases: [Pantono\Core\Security\RateLimit\RateLimitStoreInterface]
+RateLimitClock:
+  class: Pantono\Core\Security\RateLimit\SystemClock
+  aliases: [Pantono\Core\Security\RateLimit\ClockInterface]
 Twig:
   class: Pantono\Core\Factory\TwigFactory
   parameters:

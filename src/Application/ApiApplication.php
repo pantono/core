@@ -6,13 +6,7 @@ use Symfony\Component\HttpKernel\Controller\ArgumentResolver;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\HttpKernel;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Pantono\Core\Application\Exception\ApiException;
-use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
-use RuntimeException;
 use Pantono\Core\Router\Router;
-use Pantono\Core\Application\Exception\RequestException;
 
 class ApiApplication extends Application
 {
@@ -39,57 +33,11 @@ class ApiApplication extends Application
         $request = Request::createFromGlobals();
         try {
             $response = $kernel->handle($request);
-        } catch (MethodNotAllowedHttpException $e) {
-            $data = ['success' => false, 'error' => $e->getMessage()];
-            if ($debug) {
-                $data['file'] = $e->getFile();
-                $data['line'] = $e->getLine();
-                $data['trace'] = $e->getTraceAsString();
-            }
-            if (function_exists('\Sentry\captureException') === true) {
-                \Sentry\captureException($e);
-            }
-            $response = new JsonResponse(['data' => $data], 405);
-        } catch (\PDOException $e) {
-            $data = ['success' => false, 'error' => 'An Application error occurred. Please try again later.'];
-            if (function_exists('\Sentry\captureException') === true) {
-                \Sentry\captureException($e);
-            }
-            if ($debug) {
-                $data['error'] = $e->getMessage();
-                $data['file'] = $e->getFile();
-                $data['line'] = $e->getLine();
-                $data['trace'] = $e->getTraceAsString();
-            }
-            $response = new JsonResponse(['data' => $data], 500);
-        } catch (RequestException $e) {
-            $data = ['success' => false, 'error' => $e->getMessage(), 'fields' => $e->getFields()];;
-            $response = new JsonResponse(['data' => $data], 400);
-        } catch (ApiException|HttpException|RuntimeException $e) {
-            $data = ['success' => false, 'error' => $e->getMessage()];
-            if ($debug) {
-                $data['file'] = $e->getFile();
-                $data['line'] = $e->getLine();
-                $data['trace'] = $e->getTraceAsString();
-            }
-            $code = $e->getCode();
-            if ($e instanceof HttpException && $e->getStatusCode() > 0) {
-                $code = $e->getStatusCode();
-            }
-            $statusCode = isset(JsonResponse::$statusTexts[$code]) ? $code : 400;
-            $response = new JsonResponse(['data' => $data], $statusCode);
         } catch (\Exception $e) {
-            if (function_exists('\Sentry\captureException') === true) {
-                \Sentry\captureException($e);
-            }
-            $data = ['success' => false, 'error' => 'An Application error occurred. Please try again later.'];
-            if ($debug) {
-                $data['error'] = $e->getMessage();
-                $data['file'] = $e->getFile();
-                $data['line'] = $e->getLine();
-                $data['trace'] = $e->getTraceAsString();
-            }
-            $response = new JsonResponse(['data' => $data], 500);
+            $response = (new ExceptionResponseFactory())->fromThrowable($e, $debug);
+        }
+        if ($this->container->getConfig()->getApplicationConfig()->getBooleanValue('security.csrf.enabled', false)) {
+            $this->container->getService('CsrfTokenManager')->attachCookie($response, $this->container->getService('Session'));
         }
         $response->send();
         $kernel->terminate($request, $response);

@@ -1,0 +1,2 @@
+CsrfAuthenticationSubscriber:
+  class: Pantono\Core\Security\Csrf\CsrfAuthenticationSubscriber
