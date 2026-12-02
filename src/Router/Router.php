@@ -49,7 +49,7 @@ class Router implements ControllerResolverInterface, RouterInterface
         $uri = $request->getPathInfo();
         [$endpoint, $params] = $this->collection->getEndpoint($request->getMethod(), $uri);
         foreach ($params as $field => $value) {
-            $_GET[$field] = $value;
+            $_GET[$field] = rawurldecode($value);
         }
         $request = Request::createFromGlobals();
         $this->request = $request;
