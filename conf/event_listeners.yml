@@ -1,2 +1,4 @@
 CsrfAuthenticationSubscriber:
   class: Pantono\Core\Security\Csrf\CsrfAuthenticationSubscriber
+process_route_casts:
+  class: Pantono\Core\Events\ProcessRouteCasts
